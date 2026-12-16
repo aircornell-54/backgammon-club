@@ -1,8 +1,10 @@
-// Paste the config from Firebase console > Project settings > Your apps > Web app.
-// These values are not secret. Access is controlled by firestore.rules.
+// Firebase web app settings. These values are not secret.
+// Access is controlled by firestore.rules.
 export const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE.firebaseapp.com",
-  projectId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyBnCyuB6tn5ojlpRUofS8pyhfLeuIkqz54",
+  authDomain: "backgammon-8927d.firebaseapp.com",
+  projectId: "backgammon-8927d",
+  storageBucket: "backgammon-8927d.firebasestorage.app",
+  messagingSenderId: "713774444294",
+  appId: "1:713774444294:web:ebfcc6c3094901fd51b887"
 };
