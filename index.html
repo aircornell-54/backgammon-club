@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backgammon club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ede6,#15110e);--ink:light-dark(#1d1712,#efe7dc);--mute:light-dark(#6b5f53,#a89a8a);--card:light-dark(#fffdf9,#211b16);--line:light-dark(#ddd3c5,#3a3029);--acc:#a32235;--wood:#5a3720;--wood2:#7a4c2c;--felt:#d9c7a3;--pa:#8f2433;--pb:#28343d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--wood);color:#f6ead8;padding:14px 16px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;color:#f6ead8;border:1px solid #f6ead855;border-radius:999px;padding:8px 16px;min-height:44px;font:600 15px Outfit,sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:#f6ead8;color:var(--wood)}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+h2{font-size:24px;margin:28px 0 12px;line-height:1.1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+button.b{font:600 16px Outfit,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #e0a43a;outline-offset:2px}
+select{font:16px Outfit,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+.glist{display:grid;gap:8px}
+.gi{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;text-align:start;font:inherit;color:inherit;width:100%;min-height:44px}
+.gi:hover{border-color:var(--acc)}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--line)}
+.tag.turn{background:var(--acc);color:#fff}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:start}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
+#board{width:100%;height:auto;display:block;border-radius:12px;touch-action:manipulation;user-select:none}
+.side{display:grid;gap:12px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.pl .dot{width:18px;height:18px;border-radius:50%;display:inline-block;vertical-align:-3px;margin-inline-end:8px;border:2px solid #0004}
+.score{font-size:30px;font-weight:800;line-height:1}
+.status{font-size:18px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:end}
+th:first-child,td:first-child{text-align:start}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.big{font-weight:800}
+.note{background:light-dark(#fbeccd,#3a2d12);border-radius:10px;padding:12px 14px;margin:0 0 16px}
+dialog{border:0;border-radius:14px;padding:20px;background:var(--card);color:var(--ink);max-width:min(92vw,420px)}
+dialog::backdrop{background:#0008}
+.log{font-size:14px;max-height:180px;overflow:auto;display:grid;gap:2px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}}
+.chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:420px}
+.msgs{overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.m{font-size:15px;line-height:1.35}.m b{font-weight:600}.m .t{color:var(--mute);font-size:12px;margin-inline-start:6px}
+.chat form{display:flex;gap:8px;margin-top:8px}
+input,textarea{font:16px Outfit,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
+@media(max-width:860px){.lobby{grid-template-columns:minmax(0,1fr)}}
+.who{font-size:14px;color:#f6ead8cc}
+.who button{background:none;border:0;color:#f6ead8;text-decoration:underline;font:inherit;cursor:pointer;min-height:32px}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="title">Backgammon club</h1>
+<nav id="nav" hidden><button id="tRooms" data-v="rooms">Rooms</button><button id="tLobby" data-v="lobby">Games</button><button id="tStand" data-v="standings">Standings</button><button id="tRules" data-v="rules">Rules</button></nav>
+<div class="who" id="who"></div></div></header>
+<main>
+<div id="msg" class="note" hidden></div>
+<section id="vAuth" hidden>
+ <div class="card" style="max-width:460px">
+  <h2 style="margin-top:0">Sign in</h2>
+  <p class="mute">Only people invited to a room can see it.</p>
+  <button class="b" id="gBtn" style="width:100%">Sign in with Google</button>
+  <p class="mute" style="text-align:center;margin:14px 0">or get a sign in link by email</p>
+  <form id="lForm" class="row"><input id="lEmail" type="email" placeholder="you@example.com" required autocomplete="email" style="flex:1 1 220px"><button class="b alt">Email me a link</button></form>
+ </div>
+</section>
+<section id="vRooms" hidden>
+ <h2 style="margin-top:4px">Your rooms</h2>
+ <div id="rlist" class="glist"><p class="mute">Loading…</p></div>
+ <div class="card" id="rAdmin" hidden style="margin-top:20px;max-width:640px">
+  <h2 style="margin-top:0" id="rfTitle">Create a room</h2>
+  <form id="rForm" style="display:grid;gap:12px">
+   <label>Room name<input id="rName" required maxlength="60"></label>
+   <label>Player emails, one per line. Include your own.<textarea id="rMem" rows="5" required></textarea></label>
+   <div class="row"><button class="b" id="rSave">Create room</button><button class="b alt" type="button" id="rCancel" hidden>Cancel edit</button></div>
+  </form>
+ </div>
+</section>
+<section id="vLobby" hidden>
+ <div class="lobby">
+  <div>
+   <div class="card">
+    <h2 style="margin-top:0">Start a game</h2>
+    <div class="row" style="align-items:end">
+     <label>Opponent<select id="nOpp"></select></label>
+     <label>Type<select id="nMode"><option value="single">Single game, no cube</option><option value="7">Match to 7, with cube</option><option value="9">Match to 9, with cube</option></select></label>
+     <button class="b" id="nGo">Challenge</button>
+    </div>
+    <p class="mute">Players show up here after they sign in and open this room once.</p>
+    <div class="row"><label style="flex:1">Your name in this room<input id="myName" maxlength="30"></label><button class="b alt" id="nameSave" style="align-self:end">Save name</button></div>
+   </div>
+   <h2>Active games</h2><div id="active" class="glist"></div>
+   <h2>Finished</h2><div id="done" class="glist"></div>
+  </div>
+  <div class="card chat" id="chatL"></div>
+ </div>
+</section>
+<section id="vGame" hidden>
+ <div class="play">
+  <div><svg id="board" viewBox="0 0 800 540" role="img" aria-label="Backgammon board"></svg></div>
+  <div class="side">
+   <div class="card" id="players"></div>
+   <div class="card"><div class="status" id="status"></div><div class="row" id="actions" style="margin-top:12px"></div></div>
+   <div class="card chat" id="chatG" style="height:300px"></div>
+   <div class="card"><div class="mute" style="font-weight:600;margin-bottom:6px">Game log</div><div class="log" id="log"></div></div>
+   <button class="b alt" id="back">Back to games</button>
+  </div>
+ </div>
+</section>
+<section id="vStand" hidden>
+ <h2 style="margin-top:4px">All time standings in this room</h2>
+ <div class="card scroll"><table id="stTable"></table></div>
+ <h2>Head to head</h2>
+ <div class="row" style="margin-bottom:12px"><label>Player<select id="hPick"></select></label></div>
+ <div class="card scroll"><table id="hTable"></table></div>
+</section>
+<section id="vRules" hidden>
+ <div class="card" style="max-width:760px">
+  <h2 style="margin-top:0">How this club plays</h2>
+  <p>Standard backgammon. Each game starts with an opening roll, one die each, and the higher die moves first using both dice. You must use both dice if you can. If only one can be played, you must play the larger one when possible. Doubles play four times.</p>
+  <p><b>Single game.</b> No doubling cube. A win counts as one game won, whether it was a single, gammon or backgammon. The log still notes gammons.</p>
+  <p><b>Match to 7 or 9.</b> Doubling cube in play. Before rolling, you may offer a double if the cube sits in the middle or on your side. Your opponent takes and owns the cube, or passes and loses the current value. Gammons count double and backgammons triple. Crawford rule applies. The first time a player gets within one point of winning, the next game has no doubling.</p>
+  <p><b>Moving.</b> Tap a checker, then tap where it goes. Tap the tray on the right to bear off. Undo works until you confirm.</p>
+  <p><b>Rooms and chat.</b> Each room is private to the people on its list. Games, chat and standings belong to the room.</p>
+  <p><b>Standings.</b> Single games and matches count separately, all time and per opponent. A resignation counts as a loss of the current cube value.</p>
+ </div>
+</section>
+</main>
+<dialog id="dlg"><p id="dlgT" style="margin-top:0;font-size:17px"></p><div class="row"><button class="b" id="dlgY">Yes</button><button class="b alt" id="dlgN">Cancel</button></div></dialog>
+<script src="engine.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(email())); }
+    function member(r) { return signedIn() && email() in get(/databases/$(database)/documents/rooms/$(r)).data.members; }
+
+    // Club admins. Add a document here by hand in the Firebase console, named with your email.
+    match /admins/{e} {
+      allow read: if signedIn() && e == email();
+      allow write: if false;
+    }
+
+    match /rooms/{r} {
+      allow read: if signedIn() && email() in resource.data.members;
+      allow create: if isAdmin() && request.resource.data.owner == request.auth.uid
+                    && request.resource.data.members is list && request.resource.data.members.size() <= 50;
+      allow update: if isAdmin() && resource.data.owner == request.auth.uid
+                    && request.resource.data.owner == resource.data.owner;
+      allow delete: if isAdmin() && resource.data.owner == request.auth.uid;
+
+      match /players/{uid} {
+        allow read: if member(r);
+        allow write: if member(r) && uid == request.auth.uid;
+      }
+      match /games/{g} {
+        allow read: if member(r);
+        allow create: if member(r) && request.auth.uid in request.resource.data.players;
+        allow update: if member(r) && request.auth.uid in resource.data.players
+                      && request.resource.data.players == resource.data.players;
+        allow delete: if isAdmin();
+      }
+      match /results/{id} {
+        allow read: if member(r);
+        allow create: if member(r) && (request.auth.uid == request.resource.data.winner || request.auth.uid == request.resource.data.loser);
+        allow update, delete: if isAdmin();
+      }
+      match /chat/{m} {
+        allow read: if member(r);
+        allow create: if member(r) && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.text is string && request.resource.data.text.size() <= 500;
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}
